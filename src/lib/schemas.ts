@@ -31,3 +31,19 @@ export const onboardingSchema = z.object({
 });
 
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
+
+// ---------- Log Order ----------
+export const orderSchema = z.object({
+  restaurant_name: z.string().min(1, "Restaurant name required").max(120),
+  pay_base: z.number().min(0, "Must be ≥ 0").max(1000),
+  pay_tip: z.number().min(0, "Must be ≥ 0").max(1000),
+  pay_promo: z.number().min(0).max(1000).optional(),
+  miles: z.number().positive("Must be > 0").max(200),
+  total_minutes: z.number().positive("Must be > 0").max(600),
+  wait_time_minutes: z.number().min(0).max(240).optional(),
+  was_stacked: z.boolean().optional(),
+  notes: z.string().max(1000).optional(),
+  drop_off_zip: z.string().max(10).optional(),
+});
+
+export type OrderFormInput = z.infer<typeof orderSchema>;

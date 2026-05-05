@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { getDoordashPlatformId } from "./platforms";
 import type { Profile } from "../types/profile";
 
 export async function fetchProfile(userId: string): Promise<Profile | null> {
@@ -25,24 +26,14 @@ export async function updateProfile(
   return data as Profile;
 }
 
-/**
- * Upsert the user's DoorDash row in user_platforms. Looks up the platform_id
- * by name so we don't hardcode it (platforms table is seeded once per project).
- */
 export async function upsertDoordashPlatform(
   userId: string,
   patch: { tier: string | null },
 ): Promise<void> {
-  const { data: platform, error: pErr } = await supabase
-    .from("platforms")
-    .select("id")
-    .eq("name", "DoorDash")
-    .single();
-  if (pErr) throw pErr;
-
+  const platformId = await getDoordashPlatformId();
   const { error } = await supabase.from("user_platforms").upsert({
     user_id: userId,
-    platform_id: platform.id,
+    platform_id: platformId,
     tier: patch.tier,
     active: true,
   });
